@@ -28,6 +28,7 @@ use kernel::{
         SGTable, //
     }, //
 };
+use zerocopy_derive::Immutable;
 
 struct DmaSampleDriver;
 
@@ -47,7 +48,7 @@ const TEST_VALUES: [(u32, u32); 5] = [
     (0xcd, 0xef),
 ];
 
-#[derive(FromBytes, IntoBytes)]
+#[derive(FromBytes, Immutable, IntoBytes)]
 struct MyStruct {
     h: u32,
     b: u32,
@@ -58,10 +59,6 @@ impl MyStruct {
         Self { h, b }
     }
 }
-// SAFETY: All bit patterns are acceptable values for `MyStruct`.
-unsafe impl kernel::transmute::AsBytes for MyStruct {}
-// SAFETY: Instances of `MyStruct` have no uninitialized portions.
-unsafe impl kernel::transmute::FromBytes for MyStruct {}
 
 kernel::pci_device_table!(
     PCI_TABLE,
